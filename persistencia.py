@@ -42,7 +42,7 @@ def guardar_json(productos: list) -> bool:
     except Exception as e:
         msg = f"Eror al guardar JSON: {e}"
         print(f"❌ {msg}")
-        registrar_error(msg)
+        registrar_error(msg) 
         return False
 
 def cargar_json() -> list:
