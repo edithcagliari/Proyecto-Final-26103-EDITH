@@ -4,7 +4,7 @@ este modulo no tiene logica de negocio ni acceso a archivos externos.
 """
 import utils
 
-def menu() -> None:
+def mostrar_menu() -> None:
     """ Muestra del menu """
     print("\n" + "=" * 50)
     print("             SISTEMA DE GESTION DE PRODUCTOS ")
