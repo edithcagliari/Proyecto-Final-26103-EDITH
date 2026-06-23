@@ -1,13 +1,15 @@
 """
 Guarda y carga products desde el disco.
 """
-
 import json
+import sqlite3
 import os
+import config
 from datetime import datetime
 
-ARCHIVO_JSON = "productos.json"
-ARCHIVO_ERRORES = "errores.log"
+ARCHIVO_JSON = config.ARCHIVO_JSON
+ARCHIVO_ERRORES = config.ARCHIVO_ERRORES
+ARCHIVO_DB = config.ARCHIVO_DB
 
 #-------------------  LOG DE ERRORES EN TXT (.log)  ------------------
 def registrar_error(mensaje:str) -> None:
@@ -24,6 +26,64 @@ def registrar_error(mensaje:str) -> None:
         print(f"No se pudo escribir en el log: {linea.strip()}")
         print(f"El error es {e}")
 
+# -------- SQL -------------
+def obtener_conexion() -> sqlite3.Connection:
+    """ Obtener conexion SQLite3"""
+    conexion = sqlite3.connect(ARCHIVO_DB)
+    conexion.row_factory = sqlite3.Row
+    return conexion
+
+def crear_tabla():
+    """
+        permite crear una tabla si aun no exixte
+    """
+    sql = """
+        cursor.execute('''
+    CREATE TABLE IF NOT EXISTS productos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    descripcion TEXT NOT NULL,
+    categoria TEXT NOT NULL  
+    cantidad REAL NOT NULL,                             
+    precio REAL NOT NULL,
+    )
+    ''')
+    """
+    try:
+        with obtener_conexion() as con:
+            con.execute(sql)
+        return True
+    except Exception as e:
+        msg = f"🚩🚩[SQL] error al crear la tabla: {e}🚩🚩"
+        print(f"🚩🚩{msg} - se usara JSON para reemplazo🚩🚩")
+        registrar_error(msg)
+        return False
+
+def sql_obtener_todos() -> list:
+    """ listado de todos los productos ordenados por ID"""
+    sql = "SELECT id, nombre,descripcion, categoria, cantidad, precio FROM productos ORDER BY id"
+    with obtener_conexion() as con:
+        return [dict(fila) for fila in con.execute(sql).fetchall()]
+
+
+def sql_insertar(nombre: str, descripcion: str, categoria: str,cantidad:int, precio: float) -> dict:
+    """ Inserta nvo producto en la tabla """
+    sql = "INSERT INTO productos (nombre,descripcion, categoria,cantidad, precio) VALUES (?, ?,?,?, ?)"
+    with obtener_conexion() as con:
+        cursor = con.execute(sql, (nombre,descripcion, categoria,cantidad, precio))
+    # cursor = con.execute("INSERT INTO productos (nombre, categoria, precio) VALUES (?, ?, ?)",(nombre, categoria, precio))
+        return {"id": cursor.lastrowid, "nombre": nombre, "descripcion": descripcion, "categoria": categoria,"cantidad": cantidad, "precio": precio}
+
+
+def sql_eliminar(id_a_eliminar: int) -> bool:
+    """ Elimina el producto pedido en la tabla"""
+    sql = "DELETE FROM productos WHERE id = ?"
+    with obtener_conexion() as con:
+        cursor = con.execute(sql, (id_a_eliminar,))
+        return cursor.rowcount > 0
+
+# --------- JSON --- -----
+
 def guardar_json(productos: list) -> bool:
     """
     Sobrescribe el archivo JSON con la lista de productos.
@@ -36,13 +96,13 @@ def guardar_json(productos: list) -> bool:
         return True
     except PermissionError:
         msg = f"Sin permisos para escribir '{ARCHIVO_JSON}'"
-        print(f"❌ {msg}")
+        print(f"🚩🚩 {msg}🚩🚩")
         registrar_error(msg)
         return False
     except Exception as e:
         msg = f"Eror al guardar JSON: {e}"
-        print(f"❌ {msg}")
-        registrar_error(msg) 
+        print(f"🚩🚩 {msg}🚩🚩")
+        registrar_error(msg)
         return False
 
 def cargar_json() -> list:
@@ -59,12 +119,12 @@ def cargar_json() -> list:
         return datos
     except json.JSONDecodeError as e:
         msg = f"Archivo {ARCHIVO_JSON} corrupto: {e}"
-        print(f" ❌ {msg}")
+        print(f" 🚩🚩 {msg} 🚩🚩")
         registrar_error(msg)
         return []
     except Exception as e:
         msg = f"Error al cargar el json: {e}"
-        print(f" ❌ {msg}")
+        print(f" 🚩🚩 {msg} 🚩🚩")
         registrar_error(msg)
         return []
 
@@ -89,3 +149,15 @@ def proximo_id(productos: list) -> int:
             id_maximo = p["id"]
 
     return id_maximo + 1
+
+
+def obtener_todos() -> list:
+    """ Verificacion datos cargados correctamente"""
+    try:
+        productos = sql_obtener_todos()
+        print("Datos cargados correctamente")
+        return productos
+    except Exception as e:
+        registrar_error(f"🚩🚩Obtener todo en la base de SQLite FALLO: {e}🚩🚩" )
+        print("🚩🚩SQLite no funciona, usando Json🚩🚩")
+        return cargar_json()

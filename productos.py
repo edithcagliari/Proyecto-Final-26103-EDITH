@@ -6,60 +6,39 @@ import utils
 import sqlite3
 import persistencia
 
-def alta_producto(productos: list, proximo_id: int) ->dict:
+     
+def crear_producto(productos: list, proximo_id: int) -> dict:
     """
-    Pide los datos del nuevo producto al usuario y lo guarda.
-
-    Args:
-        productos   (list): Lista en memoria donde se agrega el producto.
-        proximo_id  (int):  ID que se asignará al nuevo producto.
-
-    Returns:
-        dict: El producto recién creado.
+    El Usuario carga los datos del nuevo producto
+    datos validados
+    Nvo producto se incluye en base Sql
     """
-   # crea tabla si no exixte
-    conexion = sqlite3.connect("inventario.db")
-    cursor = conexion.cursor()
-    
-    cursor.execute('''
-    CREATE TABLE IF NOT EXISTS productos (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nombre TEXT NOT NULL,
-    descripcion TEXT NOT NULL,
-    cantidad REAL NOT NULL,                             
-    precio REAL NOT NULL,
-    categoria TEXT NOT NULL               
-    )
-    ''')
-    print("Tabla 'productos' creada exitosamente.")
-   
-    
     print ("_"*50)
     print ("         *** ALTA DE PRODUCTOS ***")
     print ("_"*50)
     print ("Nro. del Producto : {proximo_id}")
     nombre =      utils.validar_str("Ingrese Nombre     :", campo="nombre").lower().title().strip()
-    descripcion = utils.validar_str("Ingrese Descripcion:", campo="categoria").lower().title().strip()
+    descripcion = utils.validar_str("Ingrese Descripcion:", campo="descripcion").lower().title().strip()
     cantidad =    utils.validad_int("Ingrese Stock      :", campo="stock")
     precio =    utils.validar_float("Ingrese Precio     :$", campo= "precio")    
     categoria =   utils.validar_str("Ingrese categoria  :", campo= "categoria").lower().title().strip()
       
+    conexion = sqlite3.connect("productos.db")
+    cursor = conexion.cursor()
     try:
-        conexion.excute("BEGIN TRANSACTION")
-        cursor.execute ("INSERT INTO productos (proximo_id,nombre,descripcion,cantidad,precio,categoria ) VALUE (?,?,?,?,?)", 
-                        (id,nombre,descripcion,cantidad,precio,categoria) )
+        persistencia.sql_insertar()
+        #(nombre: str, descripcion: str, categoria: str,cantidad:int, precio: float)
         conexion.commit()
         print("El producto nuevo fue registrado con exito")
+
     except sqlite3.Error as e:
         conexion.rollback()
-        print("Error al registrar al producto")
+        print("🚩🚩Error al registrar al producto🚩🚩")
         persistencia.registrar_error()
     finally:
         conexion.close()
 
-    
-
-def busqueda_producto_pornombre(productos: list, termino:str)->list:
+def buscarxnombre(productos: list, termino:str)->list:
     """
     muestra el producto solicitadob (sin distinguir mayusculas)
     Args:
@@ -69,32 +48,17 @@ def busqueda_producto_pornombre(productos: list, termino:str)->list:
     Returns:
         list: Lista (puede estar vacía) con los productos que coinciden.
     """
-    print ("_"*50)
-    print ("        *** BUSQUEDA DE PRODUCTOS POR NOMBRE***")
-    print ("_"*50)
-    conexion= sqlite3.connect("inventario.db")
-    cursor = conexion.cursor()
-
-    #produc_abuscar = termino.lower()
-   
-    produc_abuscar=str(input("Ingrese el producto a buscar :")).lower().title().strip()
-
-    cursor.execute("SELECT * FROM productos WHERE nombre=?",(produc_abuscar,))
-    #for p in productos:
-    #    if produc_abuscar in p["nombre"].lower():
-    #        resultados.append(p)
-    resultados= cursor.fetchall()
-    print(resultados)
-    print(f"ID  : {productos["id"]}")
-    print(f"Nombre      : {productos["nombre"]}")
-    print(f"Descripcion : {productos["descripcion"]}")
-    print(f"Cantidad    : {productos['cantidad']}")
-    print(f"Precio      : {productos["precio"]}")
-    print(f"categoria   : {productos["categoria"]}")
     
-    conexion.close()
-    return None
-                               
+    termino_lower = termino.lower()
+    
+    resultados = []
+
+    for p in productos:
+        if termino_lower in p["nombre"].lower():
+            resultados.append(p)
+
+    return resultados
+                             
 def busqueda_producto_porid(productos: list, id_buscado: int) -> dict | None:
     """
     Devuelve el producto con ese ID, o None si no existe.
@@ -109,35 +73,41 @@ def busqueda_producto_porid(productos: list, id_buscado: int) -> dict | None:
     print ("_"*50)
     print ("        *** BUSQUEDA DE PRODUCTOS POR ID ***")
     print ("_"*50)
-    conexion= sqlite3.connect("inventario.db")
-    cursor = conexion.cursor()
-
-    #produc_abuscar = termino.lower()
-   
+    
+  
     id_abuscar=input("Ingrese el ID del producto a buscar :")
-
+    conexion= sqlite3.connect(productos.db)
+    cursor= conexion.cursor()
     cursor.execute("SELECT * FROM productos WHERE id =?",(id_abuscar,))
-    #for p in productos:
-    #    if produc_abuscar in p["nombre"].lower():
-    #        resultados.append(p)
- 
-
     resultados= cursor.fetchall()
     print(resultados)
     print(f"ID  : {productos["id"]}")
     print(f"Nombre      : {productos["nombre"]}")
     print(f"Descripcion : {productos["descripcion"]}")
+    print(f"categoria   : {productos["categoria"]}")
     print(f"Cantidad    : {productos['cantidad']}")
     print(f"Precio      : {productos["precio"]}")
-    print(f"categoria   : {productos["categoria"]}")
-    
+ 
     conexion.close()
     return None 
 
+def buscar_por_id(productos: list, id_buscado: int) -> dict | None:
+    """
+    Devuelve el producto con ese ID, o None si no existe.
 
+    Args:
+        productos  (list): Lista completa de productos.
+        id_buscado (int):  ID a buscar.
 
+    Returns:
+        dict | None: El producto encontrado, o None.
+    """
+    for producto in productos:
+        if producto["id"] == id_buscado:
+            return producto
+    return None
 
-def eliminar_producto_porid(productos: list, id_a_eliminar: int) -> bool:
+def eliminar_por_id(productos: list, id_a_eliminar: int) -> bool:
     """
     Elimina el producto con el ID indicado de la lista en memoria.
 
@@ -148,36 +118,11 @@ def eliminar_producto_porid(productos: list, id_a_eliminar: int) -> bool:
     Returns:
         bool: True si se encontró y eliminó, False si no existía.
     """
-    conexion= sqlite3.connect("inventario.db")
-    cursor = conexion.cursor()
-    id_abuscar=input("Ingrese el ID del producto a eliminar :")
-
-    cursor.execute("SELECT * FROM productos WHERE id =?",(id_abuscar,))
-    #for p in productos:
-    #    if produc_abuscar in p["nombre"].lower():
-    #        resultados.append(p)
-    resultados= cursor.fetchall()
-    print(resultados)
-    print(f"ID  : {productos["id"]}")
-    print(f"Nombre      : {productos["nombre"]}")
-    print(f"Descripcion : {productos["descripcion"]}")
-    print(f"Cantidad    : {productos['cantidad']}")
-    print(f"Precio      : {productos["precio"]}")
-    print(f"categoria   : {productos["categoria"]}")
-    while True:
-        res= input(" Esta seguro que quiere elimimar? Si/No").lower().title().strip()
-        if res == "No":
-            exit
-        elif res== "Si":
-            cursor.execute("DELETE FROM productos WHERE id =?, (id_abuscar)")
-            conexion.commit()
-            conexion.close()
-            exit
-        else:
-            print ("Opcion invalida re ingrese")
-            continue
-
-
+    for i, producto in enumerate(productos):
+        if producto["id"] == id_a_eliminar:
+            productos.pop(i)
+            return True
+    return False
 
 def listado_producto(productos: list)->None:
     """ 
@@ -191,28 +136,14 @@ def listado_producto(productos: list)->None:
     if not productos:
         print("🚩🚩 No hay productos registrados 🚩🚩")
         return
-    print (F"Indice       Producto     Descricion  Cantidad  Precio    Categoria       ")
+    print (F"Indice       Producto     Descricion  Categoria  Cantidad  Precio          ")
     for p in productos:
-        print(f"    {p['id']:<8} {p['Nombre']:<12} {p['Descripcion']:<15}{'Cantidad'} ${p['Precio']} {'categoria'}") 
+        print(f"    {p['id']:<8} {p['Nombre']:<12} {p['Descripcion']:<15}{'categoria'} {'Cantidad'} ${p['Precio']} ") 
                                       
         print("Termino, total de prdoductos : {len(productos)}")
+                
 
 
-def pedir_id_eliminar() -> int:
-    """
-    Pide el ID del producto a eliminar
-    """
-    listado_producto()
-    return utils.validar_int(f"\nIngresá el ID del producto a eliminar: ",minimo=1)
 
-def confirmar_eliminacion(nombre:str) -> bool:
-    """
-    Pide confirmacion antes de eliminar un producto
-    """
-    return utils.preguntar_si_no(f"\n¿Confirmas que queres eliminar '{nombre}'? ")
 
-def pedir_termino_busqueda() -> str:
-    """
-    Pide el termino de busqueda al usuarios
-    """
-    return utils.validar_str("\n Ingresa el nombre a buscar: ", campo="término de busqueda")
+

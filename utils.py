@@ -5,7 +5,6 @@ Funciones de validación reutilizable en el sistema gestion de datos
 def validar_str(mensaje:str, campo: str = "campo") -> str:
     """
     pide un texto al usuario, loop hasta no esta vacío.
-
     """
     while True:
         valor = input(mensaje).strip()
@@ -15,7 +14,7 @@ def validar_str(mensaje:str, campo: str = "campo") -> str:
 
 def validar_float(mensaje:str, minimo: float = 0.0) -> float:
     """
-    Pide un numero decimal al usuario y loop hasta ser valido
+    Pide un numero decimal al usuario, loop hasta ser valido.
     """
     while True:
         entrada = input(mensaje).strip()
@@ -30,7 +29,7 @@ def validar_float(mensaje:str, minimo: float = 0.0) -> float:
 
 def validar_int(mensaje:str, minimo: int = 1) -> int:
     """
-    Pide un numero entero al usuario y loop hasta ser valido
+    Pide un numero entero al usuario, loop hasta ser valido
     """
     while True:
         entrada = input(mensaje).strip()
