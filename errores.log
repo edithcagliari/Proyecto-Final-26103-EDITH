@@ -1,0 +1,11 @@
+[2026-06-25 17:29:51] Eror al guardar JSON: Object of type Connection is not JSON serializable
+[2026-06-25 17:49:58] Eror al guardar JSON: Object of type Connection is not JSON serializable
+[2026-06-25 17:55:06] Eror al guardar JSON: Object of type Connection is not JSON serializable
+[2026-06-25 18:41:44] Archivo productos.json corrupto: Expecting value: line 1 column 1 (char 0)
+[2026-06-25 18:43:11] Archivo productos.json corrupto: Expecting value: line 1 column 1 (char 0)
+[2026-06-25 19:14:49] Eror al guardar JSON: 'dict' object has no attribute 'json'
+[2026-06-25 19:18:41] Eror al guardar JSON: 'dict' object has no attribute 'json'
+[2026-06-25 19:24:41] Eror al guardar JSON: 'dict' object has no attribute 'json'
+[2026-06-25 19:26:17] Eror al guardar JSON: 'dict' object has no attribute 'json'
+[2026-06-25 19:28:01] Eror al guardar JSON: 'dict' object has no attribute 'json'
+[2026-06-25 19:29:09] Eror al guardar JSON: 'list' object has no attribute 'json'

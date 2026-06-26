@@ -27,10 +27,11 @@ def validar_float(mensaje:str, minimo: float = 0.0) -> float:
         except ValueError:
             print(f" 🚩🚩{entrada} No es un numero valido.Re intente🚩🚩")
 
-def validar_int(mensaje:str, minimo: int = 1) -> int:
+def validar_int(mensaje:str, minimo: int = 0) -> int:
     """
     Pide un numero entero al usuario, loop hasta ser valido
     """
+   
     while True:
         entrada = input(mensaje).strip()
         try:

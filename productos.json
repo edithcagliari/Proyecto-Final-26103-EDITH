@@ -1,0 +1,122 @@
+[
+    {
+        "id": 2,
+        "nombre": "eeee",
+        "descripcion": "eee",
+        "categoria": "ee",
+        "cantidad": 5,
+        "precio": 45.0
+    },
+    {
+        "id": 4,
+        "nombre": "trtrt",
+        "descripcion": "rt",
+        "categoria": "tr",
+        "cantidad": 9,
+        "precio": 8.0
+    },
+    {
+        "id": 5,
+        "nombre": "qqqq",
+        "descripcion": "qqq",
+        "categoria": "qq",
+        "cantidad": 8,
+        "precio": 88.0
+    },
+    {
+        "id": 6,
+        "nombre": "rrrr",
+        "descripcion": "rrr",
+        "categoria": "rr",
+        "cantidad": 5,
+        "precio": 55.0
+    },
+    {
+        "id": 9,
+        "nombre": "perro",
+        "descripcion": "sdasdsd",
+        "categoria": "asdasda",
+        "cantidad": 10,
+        "precio": 5.0
+    },
+    {
+        "id": 10,
+        "nombre": "gato",
+        "descripcion": "dsfsdfds",
+        "categoria": "dsfsdfs",
+        "cantidad": 60,
+        "precio": 1.0
+    },
+    {
+        "id": 11,
+        "nombre": "tito",
+        "descripcion": "rata",
+        "categoria": "1",
+        "cantidad": 1,
+        "precio": 1.0
+    },
+    {
+        "id": 12,
+        "nombre": "camello",
+        "descripcion": "dsadasd",
+        "categoria": "1",
+        "cantidad": 1,
+        "precio": 1.0
+    },
+    {
+        "id": 13,
+        "nombre": "222",
+        "descripcion": "222",
+        "categoria": "222",
+        "cantidad": 222,
+        "precio": 222.0
+    },
+    {
+        "id": 14,
+        "nombre": "333",
+        "descripcion": "333",
+        "categoria": "333",
+        "cantidad": 333,
+        "precio": 333.0
+    },
+    {
+        "id": 18,
+        "nombre": "peppa 2",
+        "descripcion": "2",
+        "categoria": "2",
+        "cantidad": 2,
+        "precio": 2.0
+    },
+    {
+        "id": 19,
+        "nombre": "3 peppa",
+        "descripcion": "3",
+        "categoria": "3",
+        "cantidad": 3,
+        "precio": 3.0
+    },
+    {
+        "id": 26,
+        "nombre": "agua",
+        "descripcion": "sin sodio",
+        "categoria": "bebida",
+        "cantidad": 35,
+        "precio": 2560.0
+    },
+    {
+        "id": 27,
+        "nombre": "agua",
+        "descripcion": "saborizada manzana",
+        "categoria": "bebida",
+        "cantidad": 41,
+        "precio": 3500.0
+    },
+    {
+        "id": 29,
+        "nombre": "coca",
+        "descripcion": "cero",
+        "categoria": "bebida",
+        "cantidad": 98,
+        "precio": 6500.0
+    }
+]

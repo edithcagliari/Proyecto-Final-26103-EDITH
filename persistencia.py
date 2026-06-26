@@ -7,6 +7,7 @@ import os
 import config
 from datetime import datetime
 
+
 ARCHIVO_JSON = config.ARCHIVO_JSON
 ARCHIVO_ERRORES = config.ARCHIVO_ERRORES
 ARCHIVO_DB = config.ARCHIVO_DB
@@ -28,8 +29,7 @@ def registrar_error(mensaje:str) -> None:
 
 # -------- SQL -------------
 def obtener_conexion() -> sqlite3.Connection:
-    """ Obtener conexion SQLite3"""
-    conexion = sqlite3.connect(ARCHIVO_DB)
+    conexion = sqlite3.connect("ARCHIVO_DB")
     conexion.row_factory = sqlite3.Row
     return conexion
 
@@ -37,18 +37,19 @@ def crear_tabla():
     """
         permite crear una tabla si aun no exixte
     """
-    sql = """
-        cursor.execute('''
-    CREATE TABLE IF NOT EXISTS productos (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nombre TEXT NOT NULL,
-    descripcion TEXT NOT NULL,
-    categoria TEXT NOT NULL  
-    cantidad REAL NOT NULL,                             
-    precio REAL NOT NULL,
+
+    #conexion=sqlite3.connect("inventario.db")
+    #cursor= conexion.cursor()
+
+    sql='''CREATE TABLE IF NOT EXISTS productos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL,
+        descripcion TEXT NOT NULL,
+        categoria TEXT NOT NULL,  
+        cantidad INT NOT NULL,                             
+        precio REAL NOT NULL
     )
-    ''')
-    """
+    '''
     try:
         with obtener_conexion() as con:
             con.execute(sql)
@@ -58,50 +59,48 @@ def crear_tabla():
         print(f"🚩🚩{msg} - se usara JSON para reemplazo🚩🚩")
         registrar_error(msg)
         return False
-
+  
 def sql_obtener_todos() -> list:
-    """ listado de todos los productos ordenados por ID"""
-    sql = "SELECT id, nombre,descripcion, categoria, cantidad, precio FROM productos ORDER BY id"
+    sql = "SELECT id, nombre, descripcion, categoria, cantidad, precio FROM productos ORDER BY id"
     with obtener_conexion() as con:
         return [dict(fila) for fila in con.execute(sql).fetchall()]
 
-
 def sql_insertar(nombre: str, descripcion: str, categoria: str,cantidad:int, precio: float) -> dict:
-    """ Inserta nvo producto en la tabla """
-    sql = "INSERT INTO productos (nombre,descripcion, categoria,cantidad, precio) VALUES (?, ?,?,?, ?)"
-    with obtener_conexion() as con:
-        cursor = con.execute(sql, (nombre,descripcion, categoria,cantidad, precio))
-    # cursor = con.execute("INSERT INTO productos (nombre, categoria, precio) VALUES (?, ?, ?)",(nombre, categoria, precio))
-        return {"id": cursor.lastrowid, "nombre": nombre, "descripcion": descripcion, "categoria": categoria,"cantidad": cantidad, "precio": precio}
+    
 
+    sql = "INSERT INTO productos (nombre, descripcion, categoria, cantidad, precio) VALUES ( ?, ?, ?, ?, ?)" 
+    with obtener_conexion() as con:
+        cursor = con.execute(sql, (nombre, descripcion, categoria, cantidad, precio))
+    # cursor = con.execute("INSERT INTO productos (nombre, categoria, precio) VALUES (?, ?, ?)",(nombre, categoria, precio))
+        return {"id": cursor.lastrowid, "nombre": nombre, "descripcion": descripcion, "categoria": categoria,
+                "cantidad": cantidad, "precio": precio}
 
 def sql_eliminar(id_a_eliminar: int) -> bool:
-    """ Elimina el producto pedido en la tabla"""
+    
     sql = "DELETE FROM productos WHERE id = ?"
     with obtener_conexion() as con:
         cursor = con.execute(sql, (id_a_eliminar,))
         return cursor.rowcount > 0
 
-# --------- JSON --- -----
+ #--------- JSON --- -----
 
 def guardar_json(productos: list) -> bool:
-    """
-    Sobrescribe el archivo JSON con la lista de productos.
+    """ Sobrescribe el archivo JSON con la lista de productos.
     El archivo queda asi:
     [{},{},{}]
     """
     try:
         with open(ARCHIVO_JSON,"w",encoding="utf-8") as archivo:
             json.dump(productos, archivo, indent=4 , ensure_ascii=False)
-        return True
+        return id
     except PermissionError:
         msg = f"Sin permisos para escribir '{ARCHIVO_JSON}'"
-        print(f"🚩🚩 {msg}🚩🚩")
+        print(f"🚩🚩{msg}🚩🚩")
         registrar_error(msg)
         return False
     except Exception as e:
         msg = f"Eror al guardar JSON: {e}"
-        print(f"🚩🚩 {msg}🚩🚩")
+        print(f"🚩🚩{msg}🚩🚩")
         registrar_error(msg)
         return False
 
@@ -109,26 +108,25 @@ def cargar_json() -> list:
     """
     Lee el archivo json y deuelve la lista de productos
     """
-
     if not os.path.exists(ARCHIVO_JSON):
         return []
-
     try:
         with open(ARCHIVO_JSON,"r",encoding="utf-8") as archivo:
             datos = json.load(archivo)
         return datos
     except json.JSONDecodeError as e:
         msg = f"Archivo {ARCHIVO_JSON} corrupto: {e}"
-        print(f" 🚩🚩 {msg} 🚩🚩")
+        print(f"🚩🚩{msg}🚩🚩")
         registrar_error(msg)
         return []
     except Exception as e:
         msg = f"Error al cargar el json: {e}"
-        print(f" 🚩🚩 {msg} 🚩🚩")
+        print(f"🚩🚩{msg}🚩🚩")
         registrar_error(msg)
         return []
 
 def proximo_id(productos: list) -> int:
+
     """
     Calcula el próximo ID disponible.
     Es el equivalente manual al AUTOINCREMENT de SQL.
@@ -139,25 +137,27 @@ def proximo_id(productos: list) -> int:
     Returns:
         int: El próximo ID a usar.
     """
+    print("ingrese a proximoid")
     if not productos:
+        
         return 1
 
     # Versión explícita, equivalente a: max(p["id"] for p in productos) + 1
-    id_maximo = 0
+    
     for p in productos:
         if p["id"] > id_maximo:
             id_maximo = p["id"]
-
-    return id_maximo + 1
+            id_maximo + 1
+            
+    return  id_maximo + 1
 
 
 def obtener_todos() -> list:
-    """ Verificacion datos cargados correctamente"""
     try:
         productos = sql_obtener_todos()
         print("Datos cargados correctamente")
         return productos
     except Exception as e:
-        registrar_error(f"🚩🚩Obtener todo en la base de SQLite FALLO: {e}🚩🚩" )
-        print("🚩🚩SQLite no funciona, usando Json🚩🚩")
+        registrar_error(f"🚩🚩Obtener todo la base de SQLite fallo: {e}🚩🚩" )
+        print("🚩🚩SQLite no funcionam, usarando json🚩🚩")
         return cargar_json()
