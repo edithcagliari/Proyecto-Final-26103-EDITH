@@ -23,6 +23,7 @@ def alta_producto(productos: list) -> None:
         precio =    utils.validar_float("Ingrese Precio      :$", minimo=0.01)
         datos_nuevos = {"nombre":nombre, "descripcion":descripcion, "categoria":categoria, "cantidad":cantidad, "precio":precio} 
         id = produc.crear_producto(datos_nuevos) #,nuevo_id)
+   
         datos_nuevos["id"]=id
         datos.append(datos_nuevos)
         if db.guardar_json(datos):

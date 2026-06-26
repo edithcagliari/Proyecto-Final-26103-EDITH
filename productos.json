@@ -118,5 +118,13 @@
         "categoria": "bebida",
         "cantidad": 98,
         "precio": 6500.0
+    },
+    {
+        "nombre": "te",
+        "descripcion": "manzanilla",
+        "categoria": "bebida",
+        "cantidad": 62,
+        "precio": 2300.0,
+        "id": 31
     }
 ]

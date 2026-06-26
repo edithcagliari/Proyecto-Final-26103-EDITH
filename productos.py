@@ -34,11 +34,17 @@ def crear_producto(lista_productos):
     conexion = sqlite3.connect("ARCHIVO_DB")
     conexion.row_factory = sqlite3.Row
     cursor = conexion.cursor()
+#----------------------
+    try:
+        cursor.execute("INSERT INTO productos ( nombre, descripcion, categoria, cantidad, precio) VALUES (?, ?, ?, ?, ?)",
+        (nombre, descripcion, categoria, cantidad, precio))
+        conexion.commit()
+        print(f"  Producto agregado correctamente.")
+    except sqlite3.Error as e:
+        conexion.rollback()
+        print(f"\n 🚩🚩 Error al guardar SQL: {e}🚩🚩")
 
-    cursor.execute("INSERT INTO productos ( nombre, descripcion, categoria, cantidad, precio) VALUES (?, ?, ?, ?, ?)",
-    (nombre, descripcion, categoria, cantidad, precio))
-    
-    conexion.commit()
+    #conexion.commit()
     
     return cursor.lastrowid
 
